@@ -66,3 +66,11 @@ Every merged pull request puts you on the contributors wall in the README, and y
 1. Bump `version` in `package.json` and move the "Unreleased" notes in `CHANGELOG.md` under it.
 2. Publish a GitHub release with a matching tag (`v0.2.0`). Click "Generate release notes" too, so new contributors are thanked.
 3. The release workflow tests the tag and publishes it to npm with provenance.
+
+### npm publishing setup (once)
+
+The release workflow publishes with npm trusted publishing, so no npm token is stored anywhere. npm only lets you add a trusted publisher to a package that already exists, and it is removing direct publishing with granular tokens in January 2027, so publish the first version from your own machine:
+
+1. On the release commit, run `npm login`, then `npm publish`. npm asks for your two-factor code.
+2. Publish the GitHub release for that version as usual. The workflow sees that version is already on npm and skips publishing it.
+3. On the day of the next release, before publishing it, open the `fumes` package on npmjs.com, then Settings, Trusted publishing, GitHub Actions. Enter `SujalXplores`, `fumes` and `release.yml`, leave the environment empty, and allow `npm publish`. npm drops a trusted publisher that hasn't published within 2 days, so add it close to the release.

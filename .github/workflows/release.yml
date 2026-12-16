@@ -1,8 +1,8 @@
 name: release
 
 # Publishing a GitHub release with a vX.Y.Z tag publishes that version to
-# npm with provenance. It uses npm trusted publishing when it is set up for
-# the package, and falls back to an NPM_TOKEN secret otherwise.
+# npm with provenance through npm trusted publishing (see CONTRIBUTING.md).
+# A version that is already on npm is skipped.
 on:
   release:
     types: [published]
@@ -33,6 +33,11 @@ jobs:
         run: |
           tag="${{ github.event.release.tag_name || inputs.tag }}"
           test "v$(node -p "require('./package.json').version")" = "$tag"
-      - run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: check whether this version is already on npm
+        id: npm
+        run: |
+          if [ -n "$(npm view "fumes@$(node -p "require('./package.json').version")" version 2> /dev/null)" ]; then
+            echo "published=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.npm.outputs.published != 'true'
+        run: npm publish --provenance --access public
